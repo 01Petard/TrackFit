@@ -14,7 +14,17 @@ test('未登录用户会跳转登录页', async ({ page }) => {
   await page.goto('/zh/settings')
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('button', { name: '登录' })).toBeVisible()
-  await expect(page.getByText('访客账号：readonly-demo readonly-demo-pass')).toBeVisible()
+  const guestInfo = page.getByRole('button', { name: '访客账号' })
+  const credentials = page.getByText('访客账号：readonly-demo readonly-demo-pass', { exact: true }).first()
+  await expect(credentials).toBeHidden()
+  await expect(async () => {
+    if (test.info().project.name === 'mobile') {
+      await guestInfo.tap()
+    } else {
+      await guestInfo.focus()
+    }
+    await expect(credentials).toBeVisible({ timeout: 1500 })
+  }).toPass({ timeout: 10_000 })
 })
 
 test('只读访客不显示写入和导出入口', async ({ page }) => {
